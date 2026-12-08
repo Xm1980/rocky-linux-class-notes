@@ -8,6 +8,7 @@
 - [12/3：GNU Hello、XFS 專案配額、網路與 Nginx](./2026-12-03-rocky-linux-beginners.md)
 - [12/4：PHP-FPM、Apache、Samba、SELinux 與 Squid 排錯](./2026-12-04-rocky-server-beginners.md)
 - [12/7：DHCP、內網 DNS、Squid 與 Avahi](./2026-12-07-rocky-network-services.md)
+- [12/8：NFS、FTP／FTPS、Postfix 與 IMAPS](./2026-12-08-rocky-file-and-mail-services.md)
 
 ## Linux 與編輯器
 
