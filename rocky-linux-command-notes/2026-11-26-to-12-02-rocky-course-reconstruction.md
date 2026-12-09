@@ -128,6 +128,91 @@ df -h /home
 
 **查驗結果**　盤點時看到 `/home` 是獨立 XFS 掛載，12/2 有 Codex 掛載查詢紀錄。12/1 到 12/2 的完整遷移順序待確認。
 
+### 教學補充｜新增一顆空白 VM 資料碟
+
+**學習目的**　把新硬碟分成一個 GPT 分割區，格式化為 XFS，掛到 `/data`，並驗證開機自動掛載。以下把整顆新碟寫成 `/dev/sdb`、分割區寫成 `/dev/sdb1`，請換成自己的裝置。NVMe 的分割區可能叫 `/dev/nvme1n1p1`。
+
+#### 1. lsblk｜先認出新硬碟
+
+```bash
+lsblk
+```
+
+用 `SIZE` 對照 VM 新增的容量，從樹狀清單找 `TYPE` 為 `disk` 的新裝置。包含 `/`、`/boot` 或 swap 的磁碟保留。若容量相同，先比對加碟前後的清單。**確認是可清空的新碟後才進行下一步。**
+
+#### 2. parted｜建立 GPT 與資料分割區
+
+```bash
+sudo parted /dev/sdb
+```
+
+進入 `(parted)` 介面後先打 `print`，核對裝置和原有分割區。只在確定可清空時，逐條輸入：
+
+```text
+mklabel gpt
+mkpart data xfs 1MiB 100%
+print
+quit
+```
+
+- `mklabel gpt` 改寫整顆磁碟的分割表，原有分割區會受影響。
+- `mkpart data xfs 1MiB 100%` 建立名為 `data` 的分割區，從 1 MiB 延伸到磁碟末端。這裡的 `xfs` 是用途提示，下一步才建立檔案系統。
+- `print` 核對分割區編號和大小，`quit` 回到 Bash。跑 `lsblk` 應看到 `sdb1`。若裝置節點還沒出現，先用 `sudo udevadm settle` 等裝置事件處理完再查。
+
+#### 3. mkfs.xfs｜格式化分割區並查 UUID
+
+```bash
+sudo mkfs.xfs /dev/sdb1
+lsblk -f
+```
+
+`mkfs.xfs` 在**分割區**建立 XFS。若提示已有檔案系統，先停下來確認資料。用 `lsblk -f` 確認 `FSTYPE` 是 `xfs`，抄下同列的 `UUID`。要單查該分割區，也可用 `sudo blkid /dev/sdb1`。
+
+#### 4. mount｜手動掛載並驗收
+
+```bash
+sudo mkdir -p /data
+sudo mount /dev/sdb1 /data
+findmnt -M /data
+df -h /data
+```
+
+`mkdir -p` 準備掛載目錄。選用空目錄，掛載期間會遮住目錄原有的內容。`mount 裝置 掛載點` 把分割區接到目錄。`findmnt -M` 精確查這個掛載點，應看到預期裝置和 XFS。`df -h` 用易讀單位顯示容量。
+
+#### 5. /etc/fstab｜設定開機掛載
+
+```bash
+sudo cp -a /etc/fstab /etc/fstab.bak
+sudoedit /etc/fstab
+```
+
+`cp -a` 保留檔案屬性。若備份檔名已使用，先另取名稱。`sudoedit` 用編輯器修改設定。新增一行，換成第 3 步取得的檔案系統 UUID：
+
+```fstab
+UUID=你的UUID  /data  xfs  defaults  0  0
+```
+
+六欄依序是裝置識別碼、掛載點、檔案系統、掛載選項、dump 備份欄和開機檢查順序。UUID 可在裝置名稱變動時識別同一個檔案系統。`defaults` 包含開機掛載。若講義指定 ext4，第 3 步改用 `mkfs.ext4`，此行改成 `ext4 defaults 0 2`。
+
+#### 6. findmnt --verify｜重開前先測 fstab
+
+```bash
+sudo systemctl daemon-reload
+sudo findmnt --verify --verbose
+```
+
+`daemon-reload` 讓 systemd 重新載入掛載設定。`findmnt --verify` 檢查 `fstab`，有錯先修。確認你和其他程式已離開 `/data`，再逐條測試：
+
+```bash
+sudo umount /data
+sudo mount /data
+findmnt -M /data
+```
+
+`umount` 卸載剛才手動掛上的資料碟。只給 `mount` 掛載點時，系統會依 `fstab` 找 UUID 和選項。看到來源和類型正確就可以重開 VM。開機後再跑 `findmnt -M /data`，確認自動掛載成功。
+
+[Red Hat：分割、格式化與持續掛載](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/htmlsingle/managing_file_systems/index)
+
 ## 巡檢與排程
 
 **學習目的**　先在終端做出巡檢輸出，再看 cron 怎麼叫用。回看 54–64 頁。
