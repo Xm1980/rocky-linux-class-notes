@@ -4,6 +4,8 @@
 
 ## Rocky 課程紀錄
 
+[指令版課堂筆記](./rocky-linux-command-notes/)從學習目的出發，逐條說明指令的用途、參數、常用寫法與驗收方式。
+
 - [11/26～12/2：套件、權限、磁碟、排程與備份](./2026-11-26-to-12-02-rocky-course-reconstruction.md)
 - [12/3：GNU Hello、XFS 專案配額、網路與 Nginx](./2026-12-03-rocky-linux-beginners.md)
 - [12/4：PHP-FPM、Apache、Samba、SELinux 與 Squid 排錯](./2026-12-04-rocky-server-beginners.md)
