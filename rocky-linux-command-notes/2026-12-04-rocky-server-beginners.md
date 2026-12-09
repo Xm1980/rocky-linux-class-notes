@@ -113,6 +113,14 @@ Test-NetConnection -ComputerName 192.0.2.10 -Port 445
 
 **助理實測**　Windows TCP 445 可達。Mac 經短暫通道收到 SMB 回應。正式帳號和讀寫待確認。遇到拒絕，依序查帳號、分享設定、Linux 權限和 SELinux 標籤。
 
+### Samba 分享｜從登入到讀寫驗收
+
+1. RockyA 先用已教過的 `ip a` 確認 VM 位址。Windows 再用上面的 `Test-NetConnection` 查這個位址的 TCP 445。
+2. Windows 檔案總管的位址列輸入 `\\\\伺服器IP\\分享名稱`，用授權的測試帳號登入。先開一個已知測試檔確認讀取權。
+3. 如果分享設計為可寫，再建立一個全新小檔，關掉後重新開啟，確認內容正確。若是唯讀分享，預期可以開檔、寫入會遭拒。
+
+**當日排錯**　最初測到的是 Windows 實體網卡位址。改核對 VM 位址、虛擬網卡與服務監聽後，發現 RockyA 的防火牆未允許測試來源。助理依實際來源做臨時放行後，Windows 才測通 445。正式帳號登入與分享讀寫仍待確認。
+
 ## Squid 正向代理
 
 **學習目的**　對同一 HTTP 頁比較直連與代理，從日誌確認路徑。回看 35–37 頁。
@@ -136,6 +144,8 @@ sudo tail -f /var/log/squid/access.log
 `-f` 持續看新行，按 Ctrl+C 結束。按請求時間和頁面路徑比對。`TCP_MISS/200` 是代理取回回應，`TCP_DENIED/403` 是代理拒絕。
 
 **助理實測**　Rocky 上直連與指定代理皆回 200，代理的 `Via` 和日誌可對上。Windows 瀏覽器顯示的是直連測試頁，Windows 經代理和 HTTPS 待確認。
+
+**Windows 排錯實錄**　Chrome 最初開的是 RockyA 的 3128，該埠是代理入口。練習時請在瀏覽器的代理設定填入入口，網址列則填 Apache 提供的測試頁。代理測試用同一路徑和時間核對 Squid 日誌。若畫面正常但日誌沒對到，先查 Windows 的代理設定，以及 RockyA 看到的是哪張虛擬網卡的來源位址。
 
 **AI 輔助｜Samba／Squid 連線**
 

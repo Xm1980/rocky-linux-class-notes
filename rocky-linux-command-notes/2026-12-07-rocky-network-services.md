@@ -6,7 +6,17 @@ RockyA 提供服務，RockyB 用來測試。範例位址屬於文件網段，請
 
 **學習目的**　讓 RockyB 接對 VMware 網段，取得位址並找出配發者。
 
-### ip -br｜在兩台 VM 核對位址和路由
+### VMware｜先把兩端接到同一個練習網段
+
+| 操作位置 | 本節怎麼接 |
+| --- | --- |
+| VMware | 第一輪用 NAT 網段，保留 NAT 網關，讓 RockyA 的獨立 dnsmasq 負責發 IP。第二輪另建隔離虛擬網段。 |
+| RockyA | 保留原本的上游網卡與預設路由，把第二張網卡接到隔離網段，用 NetworkManager 共享模式提供該段服務。 |
+| RockyB | 把測試網卡接到 RockyA 第二張網卡所在的隔離網段，設定為 DHCP 自動取址。 |
+
+**當日排錯**　RockyB 起初留在 NAT 網段，請求到了 RockyA 的上游網卡。改接隔離網段後，再用 `ip a` 查位址，並在 RockyA 日誌找對應介面的 DHCPACK。這兩項一起核對才算確認接線與配址。
+
+### ip a｜在兩台 VM 核對位址和路由
 
 ```bash
 ip a

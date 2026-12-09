@@ -136,7 +136,7 @@ sudo xfs_quota -x -c 'report -p -b -h -n' /
 
 **學習目的**　分別找本機位址、預設路由和網域解析結果。回看《02 Server.pdf》2–4 頁。
 
-### ip addr｜查位址和路由
+### ip a｜查位址和路由
 
 ```bash
 ip a
@@ -188,13 +188,30 @@ curl -I http://localhost/
 
 `nginx -t` 測設定，`curl -I` 送 HEAD 請求看狀態碼及標頭。想讀頁面內容，用一般 GET。
 
+### nginx -T、printf、tee｜建立一個獨立的靜態測試頁
+
+先用 `sudo nginx -T` 看實際站台的 `root`。大寫 `-T` 會測試並列出載入的設定。下面假設 localhost 對應到 `/usr/share/nginx/html`，請換成你的實際路徑。
+
+```bash
+docroot=/usr/share/nginx/html
+sudo ls -l "$docroot"
+```
+
+先確認清單裡沒有 `rocky-practice.html`。若已有同名檔，換一個新檔名，下一步的網址也一起更換。
+
+```bash
+printf '%s\n' '<h1>Rocky Linux practice</h1>' | sudo tee "$docroot/rocky-practice.html"
+```
+
+先單跑 `printf '%s\n' '<h1>Rocky Linux practice</h1>'`，會看到一行 HTML。`%s` 是字串，`\n` 是換行。整行用 `|` 把文字交給 `tee`，由 `sudo tee 檔名` 寫入站台目錄並印回終端機。只加靜態檔時，可以直接用下一條 `curl` 驗收。
+
 ### curl -fsS｜讀回自己寫的測試頁
 
 ```bash
 curl -fsS http://localhost/rocky-practice.html
 ```
 
-先在實際站台 `root` 下用新檔名存一行 `Rocky Linux practice`。`-f` 遇 HTTP 錯誤回報失敗，`-s` 隱藏進度，`-S` 保留錯誤訊息。看到自己的文字就過關。`404` 先查站台和路徑，`403` 查存取權與 SELinux 標籤。
+請求上一步建立的測試頁。`-f` 遇 HTTP 錯誤回報失敗，`-s` 隱藏進度，`-S` 保留錯誤訊息。看到自己的文字就過關。`404` 先查站台和路徑，`403` 查存取權與 SELinux 標籤。
 
 **教學補充**　測試頁是複習驗收。12/3 有安裝、啟動和編輯首頁紀錄，當天的 HTTP 結果待確認。12/4 Codex 的語法及服務檢查另計。
 
