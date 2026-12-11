@@ -9,6 +9,7 @@
 | 12/4 | [Nginx／PHP-FPM、Apache、Samba 與 Squid](./2026-12-04-rocky-server-beginners.md) |
 | 12/7 | [DHCP、DNS、Squid 與 Avahi](./2026-12-07-rocky-network-services.md) |
 | 12/8 | [NFS、FTPS、SMTP 與 IMAPS](./2026-12-08-rocky-file-and-mail-services.md) |
+| 12/10 | [Apache、SELinux、MariaDB、PHP-FPM 與 WordPress](./2026-12-10-rocky-apache-mariadb-wordpress.md) |
 
 先用日常指令查看結果。精準篩選、複合寫法與 AI 輔助會在相關段落標明。
 
